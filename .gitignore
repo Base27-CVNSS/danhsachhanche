@@ -1,0 +1,4 @@
+private-data/
+*.pdf
+*.traineddata
+__pycache__/
