@@ -1,0 +1,11 @@
+{
+  "records": 932,
+  "review_status": {
+    "image_verified": 105,
+    "needs_review": 359,
+    "ocr_agreement": 468
+  },
+  "publication_year_sourced": 13,
+  "author_index_agreement": 456,
+  "profiles": 4
+}
