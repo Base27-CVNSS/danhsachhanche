@@ -1,0 +1,52 @@
+name: Deploy catalog to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate public catalog
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("data/catalog.json")
+          rows = json.loads(p.read_text(encoding="utf-8"))
+          assert isinstance(rows, list) and len(rows) >= 932
+          assert all(isinstance(x.get("title"), str) and x.get("page") for x in rows)
+          assert pathlib.Path("index.html").is_file()
+          print(f"Validated {len(rows)} records")
+          PY
+      - name: Stage public files only
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/catalog.js data/catalog.json data/catalog.csv _site/data/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        uses: actions/deploy-pages@v4
+        id: deployment
